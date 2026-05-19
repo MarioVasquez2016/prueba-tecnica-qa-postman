@@ -1,0 +1,249 @@
+{
+  "info": {
+    "_postman_id": "cb5045f8-0348-462f-8e7c-2f176ca7e2d3",
+    "name": "PRUEBA TECNICA QA ESTRATEGIAS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54904717",
+    "_collection_link": "https://go.postman.co/collection/54904717-cb5045f8-0348-462f-8e7c-2f176ca7e2d3?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Fact Aleatorio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// 1. Validar Status Code\r",
+              "pm.test(\"Status code es 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "// 2. Validar Tiempo de Respuesta\r",
+              "pm.test(\"Tiempo de respuesta es menor a 2s\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+              "});\r",
+              "\r",
+              "// 3. Validar Estructura del JSON y Tipos de Datos\r",
+              "pm.test(\"El cuerpo de la respuesta tiene la estructura correcta\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    \r",
+              "    // Validar existencia de campos obligatorios\r",
+              "    pm.expect(jsonData).to.have.property('fact');\r",
+              "    pm.expect(jsonData).to.have.property('length');\r",
+              "    \r",
+              "    // Validar tipos de datos\r",
+              "    pm.expect(jsonData.fact).to.be.a('string');\r",
+              "    pm.expect(jsonData.length).to.be.a('number');\r",
+              "});\r",
+              "\r",
+              "// 4. Validar Consistencia de Datos\r",
+              "pm.test(\"La longitud declarada coincide con el largo del texto\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData.fact.length).to.eql(jsonData.length);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://catfact.ninja/fact",
+          "protocol": "https",
+          "host": [
+            "catfact",
+            "ninja"
+          ],
+          "path": [
+            "fact"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Fact con Longitud Maxima",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code es 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Tiempo de respuesta es menor a 2s\", function () {\r",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"La longitud del hecho es menor o igual al max_length configurado\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    const maxLengthVariable = parseInt(pm.collectionVariables.get(\"max_length\"));\r",
+              "    pm.expect(jsonData.length).to.be.at.most(maxLengthVariable);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://catfact.ninja/fact?max_length={{max_length}}",
+          "protocol": "https",
+          "host": [
+            "catfact",
+            "ninja"
+          ],
+          "path": [
+            "fact"
+          ],
+          "query": [
+            {
+              "key": "max_length",
+              "value": "{{max_length}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listado de Razas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code es 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"La respuesta contiene campos de paginación\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property('current_page');\r",
+              "    pm.expect(jsonData).to.have.property('data').that.is.an('array');\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Los elementos de la lista tienen el formato correcto\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    if (jsonData.data.length > 0) {\r",
+              "        const primeraRaza = jsonData.data[0];\r",
+              "        pm.expect(primeraRaza).to.have.property('breed').that.is.a('string');\r",
+              "        pm.expect(primeraRaza).to.have.property('country').that.is.a('string');\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://catfact.ninja/breeds",
+          "protocol": "https",
+          "host": [
+            "catfact",
+            "ninja"
+          ],
+          "path": [
+            "breeds"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Paginacion de Razas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code es 200 OK\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"La página actual devuelta es la página 2\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData.current_page).to.eql(2);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"La página contiene registros de razas\", function () {\r",
+              "    const jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData.data.length).to.be.above(0);\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://catfact.ninja/breeds?page=2",
+          "protocol": "https",
+          "host": [
+            "catfact",
+            "ninja"
+          ],
+          "path": [
+            "breeds"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "max_length",
+      "value": ""
+    }
+  ]
+}
